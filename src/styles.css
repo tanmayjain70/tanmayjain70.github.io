@@ -43,20 +43,20 @@ main>.hero{padding-block:clamp(36px,5vw,72px)}
 .who strong{font-size:1.2rem;font-weight:800;letter-spacing:-.01em}
 .intro{margin-top:20px;font-size:1.13rem;max-width:54ch}
 .sheet{background:#fff;border-radius:14px;padding:clamp(18px,2.4vw,30px);box-shadow:10px 12px 0 var(--deep)}
-.sheet figcaption{font-weight:800;font-size:1.2rem;letter-spacing:-.015em;margin-bottom:14px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.sheet th,.sheet td{text-align:left;padding:9px 8px 9px 0;font-size:.94rem;font-weight:500;border-bottom:1px solid var(--line);white-space:nowrap}
-.sheet thead th{color:var(--soft);font-size:.85rem;font-weight:600}
-.sheet tbody th{font-weight:700}
-.sheet tbody tr{cursor:pointer}
-.sheet tr>:last-child{text-align:right;padding-right:0}
-.sheet button{font:inherit;font-weight:700;background:none;border:1.5px solid transparent;border-radius:7px;min-height:36px;padding:0 9px;color:inherit;cursor:pointer}
-.sheet tr:hover button{border-color:#b9c0c5}
-.sheet .on button{background:var(--ink);color:#fff;border-color:var(--ink)}
-#why{padding:14px 0;min-height:5.2em;font-weight:500}
-.total{display:flex;gap:18px;align-items:center;border-top:2px solid var(--ink);padding-top:16px}
-.total strong{flex:none;font-size:clamp(1.8rem,3vw,2.5rem);font-weight:800;letter-spacing:-.03em;line-height:1}
-.total span{font-size:.92rem;line-height:1.5;color:var(--soft)}
+.sheet h2{font-size:1.35rem;letter-spacing:-.015em;margin-bottom:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:inherit;font-size:.92rem;font-weight:700;background:none;border:1.5px solid #b9c0c5;border-radius:7px;min-height:44px;padding:0 13px;color:inherit;cursor:pointer}
+.tabs button:hover{border-color:var(--ink)}
+.tabs [aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.layers{display:grid;margin-top:16px}
+.layers>div{grid-area:1/1;visibility:hidden;display:flex;flex-direction:column}
+.layers>.on{visibility:visible}
+.tools{font-weight:600}
+pre{margin:12px 0 14px;background:var(--ink);color:#fff;border-radius:var(--r);padding:18px;overflow-x:auto;font-size:.88rem;line-height:1.7;flex:1}
+pre code{font:500 1em/1.7 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:normal}
+pre mark{color:var(--ink);padding:.12em .3em;margin-left:-.3em}
+.src{margin-top:4px;font-weight:600;font-size:.95rem}.src a{display:inline-block;padding:8px 0}
+table{width:100%;border-collapse:collapse}
 
 main>.facts{padding-block:clamp(28px,4vw,44px);border-bottom:1px solid var(--line)}
 .facts dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px}
@@ -72,7 +72,9 @@ main>.facts{padding-block:clamp(28px,4vw,44px);border-bottom:1px solid var(--lin
 .mock tr:last-child td{border:0}
 .mock td:last-child{text-align:right;font-weight:800}
 .mock .hit{background:var(--mark)}
-.mock tr.hit td:first-child{border-radius:0 0 0 8px}.mock tr.hit td:last-child{border-radius:0 0 8px}
+.mock .week td{padding:8px;border-right:1px solid var(--line);height:46px;width:40%;text-align:left;font-weight:700}
+.mock .week td:first-child{width:20%}.mock .week td:last-child{border-right:0}.mock .week tr:first-child td{height:0}
+.mock i{display:block;font-style:normal;background:#e6e8e6;border-radius:4px;padding:4px 8px}
 .mock p{color:var(--ink)}
 .mock .ask{align-self:flex-end;background:var(--ink);color:#fff;border-radius:10px 10px 2px;padding:7px 11px}
 .mock .reply{align-self:flex-start;background:#fff;border-radius:10px 10px 10px 2px;padding:8px 11px}
@@ -98,9 +100,12 @@ main>.facts{padding-block:clamp(28px,4vw,44px);border-bottom:1px solid var(--lin
 .about h3 a{text-decoration:none}.about h3 a:hover{text-decoration:underline}
 .about .lead{font-size:1.08rem;font-weight:600;line-height:1.5;margin-bottom:12px}
 .about>p:not(.lead,.area,.actions){color:var(--soft)}
+.case-top .chips li{background:var(--ink);color:#fff}
+.case .lead{font-size:1.08rem;margin-bottom:26px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
 .chips li{background:var(--mark);font-weight:700;font-size:.89rem;padding:4px 10px;border-radius:4px}
-.about .tech{font-size:.93rem}
+.proof{display:grid;gap:5px;font-weight:600;font-size:.96rem}
+.proof li{position:relative;padding-left:20px}
 .about .actions{margin-top:20px}
 
 .tries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px;margin-top:40px}
@@ -114,7 +119,7 @@ main>.facts{padding-block:clamp(28px,4vw,44px);border-bottom:1px solid var(--lin
 .where{color:var(--soft);margin-top:2px}
 .jobs ul,.offers ul{margin-top:12px;display:grid;gap:7px}
 .jobs ul li,.offers ul li{position:relative;padding-left:20px;max-width:72ch}
-.jobs ul li::before,.offers ul li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;background:var(--mark);outline:1px solid var(--deep)}
+.jobs ul li::before,.offers ul li::before,.proof li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;background:var(--mark);outline:1px solid var(--deep)}
 .edu{padding-top:22px;border-top:1px solid var(--line);color:var(--soft)}
 .mid{font-size:1.4rem;margin:56px 0 18px}
 .stack{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 28px}
@@ -142,7 +147,6 @@ main>.case-top{padding-block:clamp(28px,4vw,48px) clamp(120px,15vw,190px)}
 .case figure img{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
 .big img{box-shadow:0 18px 40px rgb(16 20 24/.14)}
 figcaption{color:var(--soft);font-size:.95rem;margin-top:12px}
-.sheet figcaption{color:inherit;margin-top:0}
 .note{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);color:var(--soft)}
 .case>section{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px 56px;padding-block:clamp(36px,5vw,60px)}
 .case>section+section{border-top:1px solid var(--line)}
@@ -187,19 +191,15 @@ figcaption{color:var(--soft);font-size:.95rem;margin-top:12px}
   .facts dl{gap:22px 20px}.facts dt,.stats dt{font-size:1.35rem}
   .stats{grid-template-columns:minmax(0,1fr)}
   .sheet{padding:18px 14px;box-shadow:6px 8px 0 var(--deep)}
-  .sheet th,.sheet td{font-size:.8rem;padding-right:4px;white-space:normal}
-  .sheet thead th{font-size:.8rem}
-  .sheet button{padding:0 6px;min-height:44px;text-align:right}
-  .sheet .on button{text-align:center}
-  .total{flex-direction:column;align-items:flex-start;gap:8px}
+  .tabs button{padding:0 11px;font-size:.88rem}
+  pre{padding:14px;font-size:.8rem}
   .shot{aspect-ratio:3/2.3}.shot img{width:150%}
-  .sheet tr>:first-child{display:none}
   .case figure img{width:760px;max-width:none;box-shadow:none}
   .btn{flex:1 1 auto}
 }
 @media(prefers-reduced-motion:no-preference){
   @view-transition{navigation:auto}
-  .on mark{background:linear-gradient(var(--mark),var(--mark)) no-repeat 0/100% 100%;animation:sweep .45s ease-out}
+  .on pre mark{background:linear-gradient(var(--mark),var(--mark)) no-repeat 0/100% 100%;animation:sweep .45s ease-out}
   @keyframes sweep{from{background-size:0 100%}}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}

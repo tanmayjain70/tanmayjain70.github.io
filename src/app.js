@@ -8,16 +8,23 @@
     if (e.key === 'Escape' && nav.classList.contains('open')) { toggle(false); menu.focus(); }
   });
 
-  const ledger = document.getElementById('ledger');
-  if (ledger) {
-    const why = document.getElementById('why');
-    ledger.tBodies[0].addEventListener('click', (e) => {
-      const row = e.target.closest('tr');
-      for (const r of ledger.tBodies[0].rows) {
-        r.classList.toggle('on', r === row);
-        r.querySelector('button').setAttribute('aria-pressed', r === row);
-      }
-      why.textContent = row.dataset.why;
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  const show = (tab) => {
+    for (const t of tabs) {
+      t.setAttribute('aria-selected', t === tab);
+      t.tabIndex = t === tab ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('on', t === tab);
+    }
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => show(tab));
+    tab.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = tabs[(to + tabs.length) % tabs.length];
+      show(next);
+      next.focus();
     });
-  }
+  });
 }

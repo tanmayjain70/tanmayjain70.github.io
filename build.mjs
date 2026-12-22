@@ -1,6 +1,6 @@
 // Turns content/ and src/ into plain HTML in dist/. No packages to install: node build.mjs
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
-import { site, nav, facts, ledger, services, principles, experience, education, stack, engagements } from './content/site.mjs';
+import { site, nav, facts, layers, services, principles, experience, education, stack, engagements } from './content/site.mjs';
 import { projects } from './content/projects.mjs';
 
 const root = new URL('.', import.meta.url);
@@ -55,7 +55,7 @@ function page({ up, path, title, description, body, home }) {
 ${body}
 </main>
 <section class="closing"><div class="wrap">
-  <h2>Have numbers that don’t agree, or answers you can’t check?</h2>
+  <h2>Building something with React, Python or PostgreSQL?</h2>
   <p>Tell me what you are building, your deadline and budget, and what it has to connect to. I’ll tell you honestly whether I’m the right fit and roughly how I would approach it.</p>
   <p class="actions">${out(site.links.upwork, 'Hire me on Upwork', 'btn')}<a class="btn line" href="${site.links.email}">Send an email</a></p>
 </div></section>
@@ -70,11 +70,14 @@ ${body}
 }
 
 const mocks = {
-  gap: `<table><tr><td>Stripe says</td><td>29</td></tr><tr><td>We hold</td><td>0</td></tr><tr class="hit"><td>Missing</td><td>29</td></tr></table>`,
+  board: `<table class="week"><tr><td></td><td>Mon</td><td>Tue</td></tr><tr><td>Ana</td><td><i>Boiler</i></td><td></td></tr><tr><td>Ben</td><td></td><td><i class="hit">Leak</i></td></tr></table>`,
+  api: `<p class="reply">POST /webhooks <b>200</b></p><p class="reply">Same event again <b>duplicate</b></p><p class="reply">Bad signature <b class="hit">401</b></p>`,
   cite: `<p class="ask">When does the term expire?</p><p class="reply">31 January 2025 <b>page 4</b></p><p class="ask">Who was the last tenant?</p><p class="reply">Not answerable</p>`,
   tenant: `<p class="reply">Northline’s job <b>200 OK</b></p><p class="reply">Same job, as Buckeye <b class="hit">404</b></p>`,
-  import: `<table><tr><td>New</td><td>0</td></tr><tr><td>Already loaded</td><td>9,538</td></tr><tr class="hit"><td>Rejected, with reasons</td><td>3</td></tr></table>`,
 };
+
+const chips = (list) => `<ul class="chips" aria-label="Built with">${each(list, (c) => `<li>${c}</li>`)}</ul>`;
+const code = (l) => { if (!l.code.includes(l.key)) throw new Error(`No line with "${l.key}" in ${l.tab}`); return l.code.split('\n').map((t) => t.includes(l.key) ? t.replace(/\S.*/, (x) => `<mark>${esc(x)}</mark>`) : esc(t)).join('\n'); };
 
 const card = (p) => `<article class="project">
   <a class="shot" href="projects/${p.slug}.html" tabindex="-1" aria-hidden="true">${img('', p.cover)}</a>
@@ -82,9 +85,9 @@ const card = (p) => `<article class="project">
     <p class="area">${p.area}</p>
     <h3><a href="projects/${p.slug}.html">${p.name}</a></h3>
     <p class="lead">${p.line}</p>
-    <p>${p.story}</p>
-    <ul class="chips">${each(p.chips, (c) => `<li>${c}</li>`)}</ul>
-    <p class="tech">${p.tech.join(', ')}</p>
+    <p>${p.build}</p>
+    ${chips(p.tech)}
+    <ul class="proof">${each(p.chips, (c) => `<li>${c}</li>`)}</ul>
     <p class="actions"><a class="btn small" href="projects/${p.slug}.html">Read the case study</a>${out(p.demo, 'Open the demo')}${out(p.code, 'Source code')}</p>
   </div>
 </article>`;
@@ -97,28 +100,31 @@ const home = `
     <p class="intro">${site.intro}</p>
     <p class="actions"><a class="btn" href="#projects">See the projects</a><a class="btn line" href="#together">How we would work together</a></p>
   </div>
-  <figure class="sheet">
-    <figcaption>Three files, one question: do they agree?</figcaption>
-    <table id="ledger">
-      <thead><tr>${each(ledger.head, (h) => `<th scope="col">${h}</th>`)}<th scope="col">Result</th></tr></thead>
-      <tbody>${each(ledger.rows, (r, i) => `<tr data-why="${esc(r.why)}"${i === ledger.start ? ' class="on"' : ''}>${r.cells.map((c, n) => n ? `<td${n === r.bad ? ' class="bad"' : ''}>${n === r.bad ? `<mark>${c}</mark>` : c}</td>` : `<th scope="row">${c}</th>`).join('')}<td><button type="button" aria-pressed="${i === ledger.start}">${r.verdict}</button></td></tr>`)}</tbody>
-    </table>
-    <p id="why" aria-live="polite">${ledger.rows[ledger.start].why}</p>
-    <p class="total"><strong>$79,828</strong> <span>is what checks like these found in the demo data behind <a href="projects/returndesk.html">ReturnDesk</a>. The rows above are examples; pick one to see why.</span></p>
-  </figure>
+  <div class="sheet">
+    <h2>One stack, every layer</h2>
+    <div class="tabs" role="tablist" aria-label="Layers of the stack">${each(layers, (l, i) => `<button type="button" role="tab" id="tab-${i}" aria-controls="layer-${i}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${l.tab}</button>`)}</div>
+    <div class="layers">${each(layers, (l, i) => `<div role="tabpanel" id="layer-${i}" aria-labelledby="tab-${i}"${i ? '' : ' class="on"'}>
+      <p class="tools">${l.tools}</p>
+      <pre tabindex="0" aria-label="${l.tab} code"><code>${code(l)}</code></pre>
+      <p class="why">${l.why}</p>
+      <p class="src">${out(l.link[1], `See the file in ${l.link[0]}`)}</p>
+    </div>`)}</div>
+  </div>
 </div></section>
 
 <section class="facts"><dl class="wrap">${each(facts, ([n, t]) => `<div><dt>${n}</dt><dd>${t}</dd></div>`)}</dl></section>
 
-<section id="build"><div class="wrap">
-  <h2>What I build</h2>
-  <p class="sub">Systems where a wrong answer costs someone money, and the screens people use to put it right.</p>
+<section id="stack"><div class="wrap">
+  <h2>What I build, and what with</h2>
+  <p class="sub">I work across the whole application, from the screen to the server it runs on. These are the four parts clients can hire me for.</p>
   <div class="services">${each(services, (s) => `<article><div class="mock" aria-hidden="true">${mocks[s.mock]}</div><h3>${s.title}</h3><p>${s.text}</p></article>`)}</div>
+  <h3 class="mid">The full toolkit</h3>
+  <dl class="stack">${each(stack, ([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
 </div></section>
 
 <section id="how" class="ink"><div class="wrap">
   <h2>How I work</h2>
-  <p class="sub">Eight things I build into systems that have to be trusted. Each one links to a project where you can see it running.</p>
+  <p class="sub">Eight engineering habits you can check in the code. Each one links to a project that uses it.</p>
   <ul class="rules">${each(principles, ([t, d, slug]) => `<li><h3>${t}</h3><p>${d}</p><a href="projects/${slug}.html">See it in ${bySlug(slug).name}</a></li>`)}</ul>
 </div></section>
 
@@ -138,8 +144,6 @@ const home = `
   <h2>Experience</h2>
   <ol class="jobs">${each(experience, (j) => `<li><p class="when">${j.when}</p><div><h3>${j.role}</h3><p class="where">${j.where}</p><ul>${each(j.points, (x) => `<li>${x}</li>`)}</ul></div></li>`)}</ol>
   <p class="edu">${education}</p>
-  <h3 class="mid">What I work with</h3>
-  <dl class="stack">${each(stack, ([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
 </div></section>
 
 <section id="together" class="tint"><div class="wrap">
@@ -157,13 +161,14 @@ const study = (p, i) => {
   <p class="area">${p.area}</p>
   <h1>${p.name}</h1>
   <p class="intro">${p.line}</p>
+  ${chips(p.tech)}
   <p class="actions">${out(p.demo, 'Open the demo', 'btn')}${out(p.code, 'Source code', 'btn line')}</p>
 </div></section>
 <div class="wrap case">
   <figure class="big"><div class="pan" tabindex="0" role="group" aria-label="Screenshot">${img('../', p.cover, true)}</div><figcaption>${p.cover[1]}.</figcaption></figure>
   <p class="note">A personal project built against a written brief. The client in the brief is fictional, and the demo runs on generated data.</p>
 
-  <section><h2>The problem</h2><div>${each(p.problem, (t) => `<p>${t}</p>`)}</div></section>
+  <section><h2>The problem</h2><div>${each([p.story, ...p.problem], (t) => `<p>${t}</p>`)}</div></section>
 
   <section class="result"><h2>The result</h2><div>
     <p class="figure"><strong>${p.figure[0]}</strong> <span>${p.figure[1]}</span></p>
@@ -171,7 +176,7 @@ const study = (p, i) => {
     <dl class="stats">${each(p.stats, ([n, t]) => `<div><dt>${n}</dt><dd>${t}</dd></div>`)}</dl>
   </div></section>
 
-  <section><h2>How it works</h2><ol class="steps">${each(p.steps, ([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`)}</ol></section>
+  <section><h2>How it works</h2><div><p class="lead">${p.build}</p><ol class="steps">${each(p.steps, ([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`)}</ol></div></section>
   ${p.shots.length ? `<div class="shots">${each(p.shots, (s) => `<figure><div class="pan" tabindex="0" role="group" aria-label="Screenshot">${img('../', s)}</div><figcaption>${s[1]}</figcaption></figure>`)}</div>` : ''}
   <section class="wide"><h2>Decisions that shaped it</h2><div class="choices">${each(p.decisions, ([t, a, b, c]) => `<article><h3>${t}</h3><dl><dt>Problem</dt><dd>${a}</dd><dt>What I built</dt><dd>${b}</dd><dt>What you gain</dt><dd>${c}</dd></dl></article>`)}</div></section>
 
